@@ -36,12 +36,14 @@ ipython_config.py
 mlruns/
 mlartifacts/
 
-# Données sensibles
+# Données et modèles (sauf petits fichiers d'exemple)
 *.pkl
 *.h5
 *.model
+*.pth
+*.pt
 
-# Fichiers temporaires
+# Logs et fichiers temporaires
 *.log
 *.tmp
 *.swp
@@ -49,4 +51,16 @@ mlartifacts/
 
 # Système
 .DS_Store
-# Thumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Fichiers de données volumineux
+*.csv
+*.json
+*.parquet
+*.feather
