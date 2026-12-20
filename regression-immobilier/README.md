@@ -30,6 +30,6 @@ La distribution de la cible est asymétrique et plafonnée à 5,0 : les prix sup
 
 ## Pistes
 
-- Réglage des hyperparamètres de la forêt (`GridSearchCV`).
+- Réglage des hyperparamètres de la forêt par recherche en grille et validation croisée.
 - Gradient boosting (XGBoost, LightGBM).
 - Traitement des valeurs plafonnées et des valeurs aberrantes.
