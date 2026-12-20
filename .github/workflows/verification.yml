@@ -1,0 +1,34 @@
+name: Vérification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  chaines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python regression-immobilier/scripts/pipeline.py
+      - run: python regression-regularisee-mlops/scripts/pipeline.py
+      - run: python segmentation-non-supervisee/scripts/pipeline.py
+      - name: Image Docker de l'API
+        working-directory: regression-regularisee-mlops
+        run: |
+          docker build -t prediction-diabete .
+          docker run -d --name api -p 127.0.0.1:8000:8000 prediction-diabete
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8000/ && break; sleep 1; done
+          curl -sf -X POST http://127.0.0.1:8000/predict -H 'Content-Type: application/json' \
+            -d '{"features": [0.038, 0.051, 0.062, 0.022, -0.044, -0.035, -0.043, -0.003, 0.020, -0.018]}' | tee reponse.json
+          grep -q '"prediction"' reponse.json
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/predict -H 'Content-Type: application/json' -d '{"features": [1, 2, 3]}')" = 422
